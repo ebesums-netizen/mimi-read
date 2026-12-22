@@ -77,7 +77,7 @@ if (tts.supported) {
 }
 $('voice').onchange = () => { save(); if (state === 'playing') play(); };
 $('sample').onclick = () => { $('text').value = SAMPLE; };
-$('play').onclick = () => { if (state === 'playing' || state === 'loading') return halt('paused'); if (state === 'done') at = 0; play(); };
+$('play').onclick = () => { if (!$('input').hidden) return open(); if (state === 'playing' || state === 'loading') return halt('paused'); if (state === 'done') at = 0; play(); };
 $('stop').onclick = () => halt('idle');
 $('prev').onclick = () => move(-1);
 $('next').onclick = () => move(1);
