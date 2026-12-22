@@ -3,7 +3,7 @@ import * as tts from './tts.js';
 
 const $ = id => document.getElementById(id);
 const SAMPLE = 'ミミリードへようこそ。ここに文章を貼り付けると、声に出して読み上げます。\n目が疲れたら、画面から目を離してください。言葉は、耳から届きます。';
-let list = [], at = 0, state = 'idle', voices = [];
+let list = [], at = 0, state = 'idle', voices = [], held = null;
 
 const load = () => { try { return JSON.parse(localStorage.getItem('mimi.v1')) || {}; } catch { return {}; } };
 const save = () => { try { localStorage.setItem('mimi.v1', JSON.stringify({ text: $('text').value, voice: $('voice').value, rate: $('rate').value, pitch: $('pitch').value })); } catch {} };
@@ -19,23 +19,25 @@ function mark() {
   $('page').querySelector('.now')?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   $('count').textContent = list.length ? `${at + 1} / ${list.length}文` : '';
 }
-function play(fresh = true) {
+function play(fresh = true, from = 0) {
+  held = null;
   if (!list.length) return;
   mark(); setState('loading');
   tts.speak(list[at].text, options(), {
     start: () => setState('playing'),
     end: () => { if (at < list.length - 1) { at++; play(false); } else setState('done'); },
     error: () => setState('paused', '音が出ませんでした。消音モードと音量を確認して、もう一度「再生」を押してください。'),
-  }, fresh);
+  }, fresh, from);
 }
 const halt = s => { tts.stop(); setState(s); };
 function move(step) {
+  held = null;
   at = Math.min(list.length - 1, Math.max(0, at + step));
   if (state === 'playing' || state === 'loading') play();
   else { tts.stop(); mark(); }
 }
 function open() {
-  list = splitText($('text').value); at = 0;
+  list = splitText($('text').value); at = 0; held = null;
   if (!list.length) return setState('idle', '文章を入力してください。');
   $('page').textContent = '';
   let p, para = -1;
@@ -78,10 +80,10 @@ if (tts.supported) {
 }
 $('voice').onchange = () => { save(); if (state === 'playing') play(); else tts.stop(); };
 $('sample').onclick = () => { $('text').value = SAMPLE; };
-$('play').onclick = () => { if (!$('input').hidden) return open(); if (state === 'playing' || state === 'loading') { tts.pause(); return setState('paused'); }
-  if (state === 'paused' && tts.resume()) return setState('playing');
-  if (state === 'done') at = 0; play(); };
-$('stop').onclick = () => halt('idle');
+$('play').onclick = () => { if (!$('input').hidden) return open(); if (state === 'playing' || state === 'loading') { held = { at, from: tts.position() }; return halt('paused'); }
+  if (state === 'done') at = 0;
+  play(true, held?.at === at ? held.from : 0); };
+$('stop').onclick = () => { held = null; halt('idle'); };
 $('prev').onclick = () => move(-1);
 $('next').onclick = () => move(1);
 $('back').onclick = () => { halt('idle'); $('reader').hidden = true; $('input').hidden = false; };
