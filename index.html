@@ -1,0 +1,28 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MIMI READ</title><link rel="stylesheet" href="app.css"></head><body>
+<header><h1>MIMI READ</h1><p>目を休めても、知識は止まらない。</p></header>
+<main>
+<section id="input">
+  <label for="text">聴きたい文章</label>
+  <textarea id="text" rows="8" placeholder="ここに貼り付けます"></textarea>
+  <button id="sample">例文を入れる</button>
+  <button id="start" class="primary">読み上げる</button>
+</section>
+<section id="reader" hidden>
+  <button id="back">文章を入れ直す</button>
+  <article id="page"></article>
+</section>
+<details open><summary>声と速さ</summary>
+  <label for="voice">声</label><select id="voice"></select>
+  <p id="voiceNote" class="note"></p>
+  <button id="audition">試聴する</button>
+  <label for="rate">速さ <output id="rateOut"></output></label><input id="rate" type="range" min="0.6" max="2" step="0.1" value="1">
+  <label for="pitch">声の高さ <output id="pitchOut"></output></label><input id="pitch" type="range" min="0.6" max="1.4" step="0.1" value="1">
+</details>
+</main>
+<footer>
+  <p><span id="status" aria-live="polite">停止中</span> <span id="count"></span></p>
+  <div><button id="prev">前の文</button><button id="play" class="primary">再生</button><button id="next">次の文</button><button id="stop">停止</button></div>
+</footer>
+<script type="module" src="js/app.js"></script></body></html>

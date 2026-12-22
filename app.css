@@ -1,0 +1,19 @@
+:root{color-scheme:light dark;--bg:#f7f7fc;--ink:#1f2a5c;--soft:#696d91;--line:#d8d7ee;--lamp:#e4e0fb;--blue:#3157d5}
+@media(prefers-color-scheme:dark){:root{--bg:#10152e;--ink:#eeedfb;--soft:#a6a8c8;--line:#343b66;--lamp:#343477;--blue:#7b9bff}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0 auto;max-width:40rem;padding:env(safe-area-inset-top) 1rem 11rem;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,sans-serif}
+h1,article{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+h1{margin:1.5rem 0 0;font-size:1.7rem}header p,.note,footer p{margin:.2rem 0;color:var(--soft);font-size:.9rem}
+label{display:block;margin-top:1rem}
+textarea,select{width:100%;padding:.8rem;font:inherit;font-size:1rem;color:inherit;background:transparent;border:1px solid var(--line);border-radius:10px}
+input[type=range]{width:100%;height:48px;accent-color:var(--blue)}
+button{min-height:48px;margin-top:.6rem;padding:0 1rem;font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:999px;cursor:pointer}
+button.primary{background:var(--blue);border-color:var(--blue);color:var(--bg);font-weight:700}
+#start{width:100%;min-height:64px}button:disabled{opacity:.4}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+article{font-size:1.25rem;line-height:2.1}article span{color:var(--soft);border-radius:4px;cursor:pointer}
+article span.now{color:var(--ink);background:var(--lamp)}
+details{margin-top:2rem;border-top:1px solid var(--line);padding-top:.5rem}summary{min-height:48px;cursor:pointer}
+footer{position:fixed;inset:auto 0 0;padding:.5rem 1rem calc(.8rem + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);text-align:center}
+footer div{display:flex;gap:.5rem;justify-content:center;align-items:center}footer button{white-space:nowrap;padding:0 .8rem}
+#play{width:7.5rem;min-height:72px}
