@@ -19,19 +19,20 @@ function mark() {
   $('page').querySelector('.now')?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   $('count').textContent = list.length ? `${at + 1} / ${list.length}文` : '';
 }
-function play() {
+function play(fresh = true) {
   if (!list.length) return;
   mark(); setState('loading');
   tts.speak(list[at].text, options(), {
     start: () => setState('playing'),
-    end: () => { if (at < list.length - 1) { at++; play(); } else setState('done'); },
+    end: () => { if (at < list.length - 1) { at++; play(false); } else setState('done'); },
     error: () => setState('paused', '音が出ませんでした。消音モードと音量を確認して、もう一度「再生」を押してください。'),
-  });
+  }, fresh);
 }
 const halt = s => { tts.stop(); setState(s); };
 function move(step) {
   at = Math.min(list.length - 1, Math.max(0, at + step));
-  state === 'playing' || state === 'loading' ? play() : mark();
+  if (state === 'playing' || state === 'loading') play();
+  else { tts.stop(); mark(); }
 }
 function open() {
   list = splitText($('text').value); at = 0;
@@ -63,7 +64,7 @@ for (const k of ['rate', 'pitch']) {
   if (saved[k]) $(k).value = saved[k];
   const show = () => $(k + 'Out').textContent = (+$(k).value).toFixed(1);
   show(); $(k).oninput = show;
-  $(k).onchange = () => { save(); if (state === 'playing') play(); };
+  $(k).onchange = () => { save(); if (state === 'playing') play(); else tts.stop(); };
 }
 if (tts.supported) {
   fillVoices();
@@ -75,9 +76,11 @@ if (tts.supported) {
   $('start').disabled = $('audition').disabled = true;
   $('voiceNote').textContent = 'このブラウザは読み上げに対応していません。SafariかChromeで開いてください。';
 }
-$('voice').onchange = () => { save(); if (state === 'playing') play(); };
+$('voice').onchange = () => { save(); if (state === 'playing') play(); else tts.stop(); };
 $('sample').onclick = () => { $('text').value = SAMPLE; };
-$('play').onclick = () => { if (!$('input').hidden) return open(); if (state === 'playing' || state === 'loading') return halt('paused'); if (state === 'done') at = 0; play(); };
+$('play').onclick = () => { if (!$('input').hidden) return open(); if (state === 'playing' || state === 'loading') { tts.pause(); return setState('paused'); }
+  if (state === 'paused' && tts.resume()) return setState('playing');
+  if (state === 'done') at = 0; play(); };
 $('stop').onclick = () => halt('idle');
 $('prev').onclick = () => move(-1);
 $('next').onclick = () => move(1);
