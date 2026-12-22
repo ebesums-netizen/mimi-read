@@ -4,14 +4,22 @@
 <header><h1>MIMI READ</h1><p>目を休めても、知識は止まらない。</p></header>
 <main>
 <section id="input">
+  <button id="resume" class="primary" hidden></button>
+  <ul id="books"></ul>
+  <p id="saveNote" class="note" role="alert"></p>
+  <label for="file">TXTファイルを選ぶ</label><input id="file" type="file" accept=".txt,text/plain">
+  <label for="title">題名（空欄でも可）</label><input id="title">
   <label for="text">聴きたい文章</label>
   <textarea id="text" rows="8" placeholder="ここに貼り付けます"></textarea>
   <button id="sample">例文を入れる</button>
-  <button id="start" class="primary">読み上げる</button>
+  <button id="start" class="primary">保存して読み上げる</button>
 </section>
 <section id="reader" hidden>
-  <button id="back">文章を入れ直す</button>
+  <button id="back">本の一覧へ</button>
+  <h2 id="bookTitle"></h2>
   <article id="page"></article>
+  <button id="prevPage">前のページ</button>
+  <button id="nextPage">次のページ</button>
 </section>
 <details open><summary>声と速さ</summary>
   <label for="voice">声</label><select id="voice"></select>
